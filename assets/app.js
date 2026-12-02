@@ -103,11 +103,12 @@
   const ORIG = T.items.map(i => ({...i}));
   const SLOTS = [["am","☀️ 上午","～11:59"],["pm","🌤️ 下午","12:00–16:59"],["night","🌙 晚上","17:00～"]];
   function slotOf(time){ const h = parseInt(String(time).slice(0,2), 10); return h < 12 ? "am" : h < 17 ? "pm" : "night"; }
-  /* 一次性：清掉手機上存的 12/1、12/2（Day 3、4）舊排序，讓大家直接看到新的預設排法 */
-  (() => { const FIX = "2026-12-01-d34";
+  /* 一次性：清掉手機上存的 Day 3–7 舊排序；Day 5 方案代號改了（A 東京／B 橫濱／C 大山），舊的方案選擇也清掉 */
+  (() => { const FIX = "2026-12-02-d3to7";
     if (store.get("boardfix", "") === FIX) return;
     const sv = store.get("board36", null);
-    if (sv){ Object.keys(sv).forEach(k => { if (/^d[34]-/.test(k) || sv[k]?.day === 3 || sv[k]?.day === 4) delete sv[k]; }); store.set("board36", sv); }
+    if (sv){ Object.keys(sv).forEach(k => { if (/^d[3-7]-/.test(k) || [3,4,5,6,7].includes(sv[k]?.day)) delete sv[k]; }); store.set("board36", sv); }
+    const pl = store.get("plan", null); if (pl && pl[5] !== undefined){ delete pl[5]; store.set("plan", pl); }
     store.set("boardfix", FIX); })();
   function loadItems(){
     const saved = store.get("board36", null); // {id:{day,order}}
